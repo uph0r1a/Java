@@ -37,7 +37,7 @@ public class NoJavaFxInRulesTest {
 
     /** The helpers in {@code util} that are about screens and so may use JavaFX. */
     static final Set<String> SCREEN_HELPERS = Set.of(
-            "AlertPlayer", "AlertUtil", "AppIcon", "AppStyle", "Async", "AutoRefresh", "BusyIndicator", "CapsLockWarning", "ClipboardText", "ClockOffer", "CrashHandler",
+            "AlertUtil", "AppIcon", "AppStyle", "Async", "AutoRefresh", "BusyIndicator", "CapsLockWarning", "ClipboardText", "ClockOffer", "CrashHandler",
             "DashboardWidgets", "DateBoxes", "DatePresets", "DateTextConverter", "DialogFit", "FitFix", "IdleLogout", "LanguageSwitch", "PageBar", "PagedTable", "PasswordReveal",
             "PictureCheck", "SceneNavigator", "ScreenFit", "SessionGuard", "ShiftSheetPage", "StageSize", "TextLengthLimiter", "ThermalReceipt",
             "Thumbnails", "TillLock");

@@ -980,11 +980,6 @@ public class OrderDAO {
         return subtotal;
     }
 
-    /** True for digits only, no leading zero, at most 9 digits: the text then means "order number N" (TODO 3.35). */
-    static boolean looksLikeOrderNumber(String typed) {
-        return typed != null && typed.matches("[1-9][0-9]{0,8}");
-    }
-
     /**
      * Makes the text match literally in a {@code LIKE ... ESCAPE '!'} query: a typed %, _ or ! is not a wildcard.
      * The escape character is "!" rather than a backslash because MariaDB/MySQL treat a backslash inside a quoted
@@ -1339,13 +1334,6 @@ public class OrderDAO {
             throw new DataAccessException("Failed to export orders", e);
         }
         return count;
-    }
-
-    /** Every order matching {@code filter} in {@code sort} order, as a list: for small results only. Use {@link #exportOrders} for files. */
-    public List<OrderSummary> findAllForExport(HistoryFilter filter, HistorySort sort) {
-        List<OrderSummary> rows = new ArrayList<>();
-        exportOrders(filter, sort, rows::add);
-        return rows;
     }
 
     /** Total rows matching {@code filter}, ignoring paging - for the page-count/"N đơn" label. */

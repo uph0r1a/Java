@@ -40,6 +40,69 @@ public final class SidebarExtras {
         addGiftCardButton(root);
         addPinButtons(root);
         addChangePasswordButton(root);
+        tidySidebar(root);
+    }
+
+    static final String MORE_TOGGLE_ID = "moreToolsToggle";
+    static final String MORE_BOX_ID = "moreToolsBox";
+
+    /**
+     * The extras that are not part of an ordinary shift: the cashier sees "Chốt ca", "Chấm công", "Khóa" and "Hướng dẫn" at once, and
+     * these wait behind one "Thêm công cụ" button (the gift cards, the PIN, the password, and the owner's audit log, expenses,
+     * vouchers and promotions), so a new employee meets four buttons and not eleven. They stay in the same sidebar, with the same ids.
+     */
+    // qualified names: some of these constants are declared further down, and a simple name there would be a forward reference
+    static final java.util.List<String> MORE_IDS = java.util.List.of(SidebarExtras.GIFT_BUTTON_ID, SidebarExtras.PIN_BUTTON_ID,
+            SidebarExtras.BUTTON_ID, SidebarExtras.AUDIT_BUTTON_ID, SidebarExtras.EXPENSES_BUTTON_ID, SidebarExtras.VOUCHER_BUTTON_ID,
+            SidebarExtras.PROMO_BUTTON_ID);
+
+    /** Whether the person opened "Thêm công cụ" last; kept while the program runs so a screen change does not close it again. */
+    private static boolean moreOpen;
+
+    /** Moves the {@link #MORE_IDS} buttons into one box above the logout button, closed until its toggle is pressed. Safe to call twice. */
+    public static void tidySidebar(Parent root) {
+        try {
+            tidySidebarNow(root);
+        } catch (RuntimeException e) {
+            // Only the look of the sidebar is at stake: the screen must still load, so the cause is logged and not thrown.
+            java.util.logging.Logger.getLogger(SidebarExtras.class.getName()).log(java.util.logging.Level.WARNING, "The sidebar could not be tidied", e);
+        }
+    }
+
+    private static void tidySidebarNow(Parent root) {
+        if (Session.getCurrentUser() == null) return;
+        Node logout = root.lookup(".logout-button");
+        if (logout == null || !(logout.getParent() instanceof Pane pane) || pane.lookup("#" + MORE_TOGGLE_ID) != null) {
+            return;
+        }
+        javafx.scene.layout.VBox more = new javafx.scene.layout.VBox(pane instanceof javafx.scene.layout.VBox column ? column.getSpacing() : 8.0);
+        more.setId(MORE_BOX_ID);
+        for (String id : MORE_IDS) {
+            Node button = pane.lookup("#" + id);
+            if (button != null && button.getParent() == pane) {
+                pane.getChildren().remove(button);
+                more.getChildren().add(button);
+            }
+        }
+        if (more.getChildren().isEmpty()) return;
+        Button toggle = new Button();
+        toggle.setId(MORE_TOGGLE_ID);
+        toggle.getStyleClass().addAll(logout.getStyleClass());
+        toggle.setPrefHeight(42.0);
+        toggle.setMaxWidth(Double.MAX_VALUE);
+        Runnable show = () -> {
+            more.setVisible(moreOpen);
+            more.setManaged(moreOpen);
+            toggle.setText(I18n.t(moreOpen ? "sidebar.less" : "sidebar.more"));
+        };
+        show.run();
+        toggle.setOnAction(e -> {
+            moreOpen = !moreOpen;
+            show.run();
+        });
+        int at = pane.getChildren().indexOf(logout);
+        pane.getChildren().add(at, more);
+        pane.getChildren().add(at, toggle);
     }
 
     static final String LOCK_BUTTON_ID = "lockTillButton";

@@ -29,6 +29,7 @@ This is the check that TODO 6.67 leaves to a person: the program has been compil
 | Done | Class | Open it by | Who |
 |---|---|---|---|
 | [ ] | `FirstRunDialog` | Delete the `data/` folder (a copy!) and start the program: **Thiết lập lần đầu** | First start |
+| [ ] | `OtherShopDialog` | Start with `LUNAVERA_DATA_DIR` set to a folder that does not exist yet, on a computer that already used a shop from another folder: **Đã có một cửa hàng khác trên máy này** (shown before the first-run page) | First start |
 | [ ] | `SetupWizard` | Owner home: **Thiết lập ban đầu** | Owner |
 | [ ] | `PasswordChangeDialog` | Sidebar **Đổi mật khẩu**; also forced after signing in with a default password | Both |
 | [ ] | `LockScreen` | Sidebar **Khóa**, and after the idle time | Both |

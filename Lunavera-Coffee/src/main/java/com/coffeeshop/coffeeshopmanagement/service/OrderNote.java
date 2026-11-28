@@ -37,18 +37,6 @@ public final class OrderNote {
         return note.isEmpty() ? null : note;
     }
 
-    /** True when {@code note} (as typed) is longer than a note may be, so the form can say so instead of cutting it silently. */
-    public static boolean tooLong(String typed) {
-        String single = typed == null ? "" : typed.strip();
-        return single.length() > MAX_LENGTH;
-    }
-
-    /** The name with its note for a one-line place such as the receipt window: {@code Latte (less sugar)}; the bare name when there is none. */
-    public static String withNote(String name, String note) {
-        String clean = clean(note);
-        return clean == null ? name : name + " (" + clean + ")";
-    }
-
     /**
      * {@code typed} with {@code quick} added: the quick buttons of the note box add to what is there (a cashier taps "less sugar", then
      * "no ice"), with a comma between, and tapping one that is already in the note does nothing.

@@ -27,12 +27,6 @@ public class StockRulesTest {
     }
 
     @Test
-    public void theCeilingIsAboutTheStockAfterwards() {
-        assertFalse(StockRules.passesCeiling(Limits.MAX_STOCK - 5, 5));
-        assertTrue(StockRules.passesCeiling(Limits.MAX_STOCK - 5, 6));
-    }
-
-    @Test
     public void textIsOneShortLine() {
         assertNull(StockRules.cleanText(" \n "));
         assertEquals("Nhà cung cấp A", StockRules.cleanText("  Nhà   cung\ncấp A "));

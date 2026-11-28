@@ -22,8 +22,6 @@ import java.util.List;
  */
 public final class DashboardWidgets {
 
-    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
-
     private DashboardWidgets() {
     }
 

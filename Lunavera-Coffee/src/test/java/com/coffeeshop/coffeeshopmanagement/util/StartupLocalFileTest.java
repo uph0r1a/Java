@@ -62,13 +62,28 @@ public class StartupLocalFileTest {
         int plain = app.indexOf("AlertUtil.errorWithDetails(", start);
         assertTrue("the offer is checked in start()", offer > 0);
         assertTrue("before the plain error box", offer < plain);
-        assertTrue("closing the offer ends the program, with no second box", app.contains("!offerLocalFile()) {\n            Platform.exit();"));
+        assertTrue("closing the offer ends the program, with no second box", app.contains("!chooseLocalFile()) {\n            Platform.exit();"));
+    }
+
+    @Test
+    public void aNewDataFolderGoesStraightToTheFirstRunPageAndAFolderWithAFileIsAsked() throws IOException {
+        assertTrue(com.coffeeshop.coffeeshopmanagement.config.LocalFileChoice.freshStart(false));
+        assertFalse("a local data file is there: that is earlier use", com.coffeeshop.coffeeshopmanagement.config.LocalFileChoice.freshStart(true));
+        String app = read(APP);
+        int choose = app.indexOf("private boolean chooseLocalFile()");
+        String body = app.substring(choose, app.indexOf("private boolean offerLocalFile()", choose));
+        assertTrue("fresh: no box", body.indexOf("freshStart(") > 0 && body.indexOf("useLocalFile()") > body.indexOf("freshStart("));
+        assertTrue("not fresh: the offer", body.contains("offerLocalFile()"));
+        assertFalse("a shop elsewhere is no reason for the error box: its own question comes before the new shop is made", body.contains("shopElsewhere != null)") && body.contains("freshStart(\n                com.coffeeshop.coffeeshopmanagement.config.LocalFileChoice.localFileExists(), shopElsewhere"));
+        int question = app.indexOf("OtherShopDialog.ask(");
+        int firstRun = app.indexOf("FirstRunDialog.run()");
+        assertTrue("the other-shop question is asked before the first-run page", question > 0 && question < firstRun);
     }
 
     @Test
     public void choosingTheFileWritesItForgetsTheOldSettingsAndOpensTheDatabaseAgain() throws IOException {
         String app = read(APP);
-        int method = app.indexOf("private boolean offerLocalFile()");
+        int method = app.indexOf("private boolean useLocalFile()");
         String body = app.substring(method, app.indexOf("/** Asks on the FX thread", method));
         int write = body.indexOf("LocalFileChoice.write()");
         int reset = body.indexOf("DatabaseConfig.reset()");

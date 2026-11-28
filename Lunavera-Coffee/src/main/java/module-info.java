@@ -1,8 +1,6 @@
 module com.coffeeshop.coffeeshopmanagement {
     requires javafx.controls;
     requires javafx.fxml;
-    // AudioClip, for the optional alert sounds (TODO 5.47). The jlink image takes this module from here; see docs/PACKAGING.md.
-    requires javafx.media;
 
     // Added for the persistence layer.
     requires java.sql;

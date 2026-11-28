@@ -56,6 +56,34 @@ public class SqlDumpReaderTest {
     }
 
     @Test
+    public void theKeyToggleOfMariadbDump13IsSkippedWhenItIsNotInAComment() throws Exception {
+        List<SqlDumpReader.Statement> all = read("LOCK TABLES `categories` WRITE;\nALTER TABLE `categories` DISABLE KEYS;\n"
+                + "INSERT INTO `categories` VALUES (1,'Cà phê');\nALTER TABLE `categories` ENABLE KEYS;\nUNLOCK TABLES;\n");
+        List<SqlDumpReader.Kind> kinds = all.stream().map(SqlDumpReader.Statement::kind).toList();
+        assertEquals(List.of(SqlDumpReader.Kind.SESSION, SqlDumpReader.Kind.SESSION, SqlDumpReader.Kind.INSERT,
+                SqlDumpReader.Kind.SESSION, SqlDumpReader.Kind.SESSION), kinds);
+        assertEquals("a session statement has no table, so it is never run", "", all.get(1).table());
+    }
+
+    @Test
+    public void anyOtherAlterTableIsStillRefused() throws Exception {
+        for (String sql : new String[]{
+                "ALTER TABLE `users` ADD COLUMN `x` int;",
+                "ALTER TABLE `users` DROP COLUMN `username`;",
+                "ALTER TABLE `users` DISABLE KEYS, ADD COLUMN `x` int;",
+                "ALTER TABLE `users` DISABLE KEYS; ALTER TABLE `users` RENAME TO `u`;",
+                "ALTER TABLE users DISABLE KEYS;",
+                "ALTER TABLE `users` ENABLE KEYS foo;"}) {
+            try {
+                read(sql);
+                fail("should have been refused: " + sql);
+            } catch (SqlDumpReader.UnsupportedDumpException expected) {
+                assertTrue(expected.getMessage(), expected.getMessage().contains("ALTER TABLE"));
+            }
+        }
+    }
+
+    @Test
     public void aSemicolonOrQuoteInsideATextEndsNothing() throws Exception {
         String insert = read(DUMP).get(3).sql();
         assertTrue(insert, insert.contains("'It''s; tea'"));

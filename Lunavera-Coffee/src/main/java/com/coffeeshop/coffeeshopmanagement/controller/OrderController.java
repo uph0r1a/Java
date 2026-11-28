@@ -60,7 +60,6 @@ import javafx.util.Duration;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -74,7 +73,6 @@ import java.util.Optional;
  */
 public class OrderController extends ScreenNavigation implements com.coffeeshop.coffeeshopmanagement.util.ScreenWork {
 
-    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss dd/MM/yyyy");
 
     private final com.coffeeshop.coffeeshopmanagement.service.TableService tableService = new com.coffeeshop.coffeeshopmanagement.service.TableService(); // marking a table in use or empty (TODO 6.21)
 

@@ -166,14 +166,15 @@ public class Section4ReportsTest {
         LocalDate day = freshDay();
         for (int i = 0; i < 3; i++) sellOn(day, p, 1, PaymentMethod.CASH, null);
         OrderDAO.HistoryFilter filter = new OrderDAO.HistoryFilter(null, null, day, day);
-        List<OrderDAO.OrderSummary> rows = orderDAO.findAllForExport(filter, null);
+        List<OrderDAO.OrderSummary> rows = new java.util.ArrayList<>();
+        orderDAO.exportOrders(filter, null, rows::add);
         assertEquals(3, rows.size());
         List<String> lines = ExportCsv.orders(rows);
         assertEquals(4, lines.size());
         assertTrue(lines.get(1).contains("Tiền mặt"));
         TestSession.clear();
         try {
-            orderDAO.findAllForExport(filter, null);
+            orderDAO.exportOrders(filter, null, row -> { });
             fail("an employee must not export");
         } catch (RuntimeException expected) {
             // refused

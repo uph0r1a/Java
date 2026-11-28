@@ -54,7 +54,7 @@ One page, enough to work at the till. Button names are written in bold type, exa
 ## 9. Locking the till, PIN
 
 - Stepping away for a moment: press **Lock**. The cart is kept. Pick your name, type your PIN and press **Unlock**. Forgot the PIN or typed it wrong too often: sign out and sign in with your password. After 5 wrong PINs for one name that PIN is switched off, and its owner is told at the next sign-in; after 10 wrong PINs in a row on a till the PIN box closes for 15 minutes and the till opens with the password of the person who locked it.
-- Set or change your PIN with the **PIN code** button in the side bar. The till also locks itself after a while without use.
+- Set or change your PIN with the **PIN code** button under **More tools** in the side bar. The till also locks itself after a while without use.
 
 ## 10. Closing the shift
 

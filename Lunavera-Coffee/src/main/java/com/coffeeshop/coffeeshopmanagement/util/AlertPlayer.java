@@ -1,10 +1,11 @@
 package com.coffeeshop.coffeeshopmanagement.util;
 
-import javafx.scene.media.AudioClip;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
 
+import java.io.BufferedInputStream;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -12,16 +13,17 @@ import java.util.logging.Logger;
 
 /**
  * Plays the sounds of {@link AlertSounds} (TODO 5.47). A sound is an extra: it never blocks the screen and never raises an error, so a
- * till with no speaker, a missing audio device or a runtime without {@code javafx.media} just stays quiet (the problem is logged once).
+ * till with no speaker or a missing audio device just stays quiet (the problem is logged once).
  *
- * <p>The file is copied to a temporary file the first time it is used and played from there: JavaFX media cannot open the
- * {@code jrt:} address a resource has inside a jlink image. Loading and playing happen on a short-lived background thread, so the
- * screen does not wait even for the first sound.
+ * <p>It uses {@code javax.sound.sampled} from the JDK's own {@code java.desktop} module (the two files are plain 16-bit PCM WAV), so the
+ * program needs no JavaFX media module and no media libraries in the install. A {@code Clip} reads straight from the resource stream, which
+ * also works inside a jlink image. Loading and playing happen on a short-lived background thread, so the screen does not wait even for the
+ * first sound.
  */
 public final class AlertPlayer {
 
     private static final Logger LOGGER = Logger.getLogger(AlertPlayer.class.getName());
-    private static final Map<AlertSounds.Cue, AudioClip> CLIPS = new EnumMap<>(AlertSounds.Cue.class);
+    private static final Map<AlertSounds.Cue, Clip> CLIPS = new EnumMap<>(AlertSounds.Cue.class);
     private static boolean givenUp;
 
     private AlertPlayer() {
@@ -46,17 +48,18 @@ public final class AlertPlayer {
 
     private static void playNow(AlertSounds.Cue cue) {
         try {
-            AudioClip clip;
             synchronized (CLIPS) {
                 if (givenUp) return;
-                clip = CLIPS.get(cue);
+                Clip clip = CLIPS.get(cue);
                 if (clip == null) {
-                    clip = new AudioClip(copyOut(cue.resource()).toUri().toString());
+                    clip = load(cue.resource());
                     CLIPS.put(cue, clip);
                 }
+                clip.stop();
+                clip.setFramePosition(0);
+                clip.start();
             }
-            clip.play();
-        } catch (Throwable problem) { // a sound must never reach the cashier as an error (also NoClassDefFoundError without javafx.media)
+        } catch (Throwable problem) { // a sound must never reach the cashier as an error (no speaker, no audio device, headless)
             synchronized (CLIPS) {
                 givenUp = true;
             }
@@ -64,13 +67,14 @@ public final class AlertPlayer {
         }
     }
 
-    private static Path copyOut(String resource) throws Exception {
+    private static Clip load(String resource) throws Exception {
         try (InputStream in = AlertPlayer.class.getResourceAsStream(resource)) {
             if (in == null) throw new IllegalStateException("Sound file missing: " + resource);
-            Path file = Files.createTempFile("lunavera-sound-", ".wav");
-            file.toFile().deleteOnExit();
-            Files.copy(in, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            return file;
+            try (AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(in))) {
+                Clip clip = AudioSystem.getClip();
+                clip.open(audio);
+                return clip;
+            }
         }
     }
 }

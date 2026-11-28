@@ -54,12 +54,6 @@
             <artifactId>javafx-fxml</artifactId>
             <version>21.0.6</version>
         </dependency>
-        <!-- TODO 5.47: AudioClip for the optional alert sounds (a code not found, a payment refused, a booking due). -->
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-media</artifactId>
-            <version>21.0.6</version>
-        </dependency>
         <!-- Added: lightweight embedded database for persistent app data (users, employees,
              categories, products, orders). Chosen over a client/server DB because this is a
              single-user JavaFX desktop app; SQLite needs no separate server process. -->

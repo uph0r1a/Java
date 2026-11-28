@@ -14,13 +14,21 @@ import com.coffeeshop.coffeeshopmanagement.util.ValidationUtil;
 
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import java.io.IOException;
+import java.io.InputStream;
 
 import java.time.LocalDate;
 
@@ -44,14 +52,31 @@ public final class FirstRunDialog {
         dialog.getDialogPane().getButtonTypes().addAll(createType, exitType);
         AlertUtil.setDefaultButton(dialog, createType);
 
-        Label intro = new Label(I18n.t("firstrun.intro", DataPaths.dataDir()));
-        intro.setWrapText(true);
-        intro.setMaxWidth(430);
+        DialogPane pane = dialog.getDialogPane();
+        pane.getStyleClass().add("firstrun-pane");
+        pane.setPrefWidth(560);
+
+        // The head of the page: the logo, a welcome and one short sentence. The long text about the data folder is a quiet note
+        // under the form: it matters only to a shop that has used the program before.
+        Label welcome = new Label(I18n.t("firstrun.welcome"));
+        welcome.getStyleClass().add("firstrun-title");
+        Label lead = new Label(I18n.t("firstrun.lead"));
+        lead.getStyleClass().add("firstrun-lead");
+        lead.setWrapText(true);
+        VBox titles = new VBox(4, welcome, lead);
+        titles.setAlignment(Pos.CENTER_LEFT);
+        HBox header = new HBox(16);
+        header.setAlignment(Pos.CENTER_LEFT);
+        ImageView logo = logo();
+        if (logo != null) header.getChildren().add(logo);
+        header.getChildren().add(titles);
 
         TextField nameField = new TextField();
         nameField.setPromptText(I18n.t("firstrun.name.prompt"));
+        nameField.getStyleClass().add("firstrun-field");
         TextLengthLimiter.limit(nameField, TextLengthLimiter.NAME_MAX);
         TextField userField = new TextField("admin");
+        userField.getStyleClass().add("firstrun-field");
         TextLengthLimiter.limit(userField, TextLengthLimiter.USERNAME_MAX);
         PasswordField passwordField = new PasswordField();
         TextLengthLimiter.limit(passwordField, TextLengthLimiter.PASSWORD_MAX);
@@ -59,21 +84,31 @@ public final class FirstRunDialog {
         TextLengthLimiter.limit(confirmField, TextLengthLimiter.PASSWORD_MAX);
 
         GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(20));
-        grid.add(intro, 0, 0, 2, 1);
-        grid.addRow(1, new Label(I18n.t("accounts.label.fullname")), nameField);
-        grid.addRow(2, new Label(I18n.t("accounts.label.username")), userField);
-        grid.addRow(3, new Label(I18n.t("accounts.label.password")), PasswordReveal.boxed(passwordField));
-        grid.addRow(4, new Label(I18n.t("password.label.confirm")), PasswordReveal.boxed(confirmField));
+        grid.getStyleClass().add("firstrun-form");
+        grid.setHgap(14);
+        grid.setVgap(12);
+        grid.addRow(0, formLabel(I18n.t("accounts.label.fullname")), nameField);
+        grid.addRow(1, formLabel(I18n.t("accounts.label.username")), userField);
+        grid.addRow(2, formLabel(I18n.t("accounts.label.password")), PasswordReveal.boxed(passwordField));
+        grid.addRow(3, formLabel(I18n.t("password.label.confirm")), PasswordReveal.boxed(confirmField));
+        for (javafx.scene.Node cell : grid.getChildren()) {
+            if (GridPane.getColumnIndex(cell) != null && GridPane.getColumnIndex(cell) == 1) {
+                GridPane.setHgrow(cell, javafx.scene.layout.Priority.ALWAYS);
+            }
+        }
         Label capsLock = com.coffeeshop.coffeeshopmanagement.util.CapsLockWarning.newLabel(); // TODO 5.26
-        grid.add(capsLock, 0, 5, 2, 1);
         com.coffeeshop.coffeeshopmanagement.util.CapsLockWarning.install(capsLock, userField, passwordField, confirmField);
-        dialog.getDialogPane().setContent(grid);
+
+        Label note = new Label(I18n.t("firstrun.intro", DataPaths.dataDir()));
+        note.getStyleClass().add("firstrun-note");
+        note.setWrapText(true);
+
+        VBox content = new VBox(18, header, grid, capsLock, note);
+        content.setPadding(new Insets(24, 28, 8, 28));
+        pane.setContent(content);
 
         boolean[] created = {false};
-        dialog.getDialogPane().lookupButton(createType).addEventFilter(ActionEvent.ACTION, event -> {
+        pane.lookupButton(createType).addEventFilter(ActionEvent.ACTION, event -> {
             String problem = problemWith(nameField.getText(), userField.getText(), passwordField.getText(), confirmField.getText());
             if (problem != null) {
                 AlertUtil.warning(I18n.t("firstrun.invalid.title"), problem);
@@ -103,6 +138,27 @@ public final class FirstRunDialog {
             AlertUtil.info(I18n.t("firstrun.done.title"), I18n.t("firstrun.done.message"));
         }
         return created[0];
+    }
+
+    static Label formLabel(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("firstrun-label");
+        return label;
+    }
+
+    /** The logo of the login screen, or null when it cannot be read (the page then simply has no picture). */
+    static ImageView logo() {
+        try (InputStream in = FirstRunDialog.class.getResourceAsStream("/images/LunaveraLogo.png")) {
+            if (in == null) return null;
+            ImageView view = new ImageView(new Image(in));
+            view.setFitWidth(64);
+            view.setFitHeight(64);
+            view.setPreserveRatio(true);
+            view.setSmooth(true);
+            return view;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     /** The first thing wrong with what was typed, or null. Kept separate so it can be tested without a window. */

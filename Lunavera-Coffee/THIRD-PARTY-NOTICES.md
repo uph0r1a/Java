@@ -12,7 +12,7 @@ points marked *(to confirm)* need one before the program is handed to people out
 
 | Part | Version | Licence | Source and licence text |
 | --- | --- | --- | --- |
-| **OpenJFX** (`javafx-controls`, `javafx-fxml`, `javafx-media`, and the `javafx-base` / `javafx-graphics` they bring) | 21.0.6 | GNU General Public License v2 **with the Classpath Exception** | https://github.com/openjdk/jfx — the licence files are in each JavaFX jar and, in a packaged image, in its `legal` folder *(to confirm: not opened here, see below)* |
+| **OpenJFX** (`javafx-controls`, `javafx-fxml`, and the `javafx-base` / `javafx-graphics` they bring) | 21.0.6 | GNU General Public License v2 **with the Classpath Exception** | https://github.com/openjdk/jfx — the licence files are in each JavaFX jar and, in a packaged image, in its `legal` folder *(to confirm: not opened here, see below)* |
 | **Java runtime** (the private runtime that `jlink` builds into the zip and installer) | JDK 21 (Temurin from the release workflow) | GNU General Public License v2 **with the Classpath Exception** | https://adoptium.net and https://openjdk.org; the image's own `legal` folder holds the notices of the modules in it |
 | **MariaDB Connector/J** (`mariadb-java-client`) | 3.4.1 | GNU Lesser General Public License v2.1 | https://github.com/mariadb-corporation/mariadb-connector-j |
 | **SQLite JDBC driver** (`sqlite-jdbc`, by Xerial) | 3.46.1.3 | Apache License 2.0 | https://github.com/xerial/sqlite-jdbc |
@@ -26,9 +26,9 @@ Notes on the rows:
 - **OpenJFX.** The Classpath Exception lets a program that uses JavaFX be under another licence (here MIT). The JavaFX natives
   include third-party code under its own licences (for example the media module's GStreamer and GLib, which are LGPL, and the
   graphics module's font and image libraries); OpenJFX lists them in the licence files it ships. Whether `jlink` copies those files
-  into the image's `legal` folder was not checked, because no image was built with the media module (`docs/PACKAGING.md`). *(To
+  into the image's `legal` folder was not checked, because no image was built with the program's current modules (`docs/PACKAGING.md`). *(To
   confirm, before a release: open `target/lunavera/legal/` and check it holds a folder for each of `javafx.base`, `javafx.graphics`,
-  `javafx.controls`, `javafx.fxml` and `javafx.media`. If not, the release workflow has to copy them from the jars.)*
+  `javafx.controls` and `javafx.fxml`. If not, the release workflow has to copy them from the jars.)*
 - **MariaDB Connector/J (LGPL).** The LGPL asks that a person who has the program can get the library's source and replace the
   library with their own build. The source is at the address above and is the exact version in the table. Replacing it is possible
   two ways: run the program from source (`./mvnw javafx:run`, with another version in `pom.xml`), or build a new zip with

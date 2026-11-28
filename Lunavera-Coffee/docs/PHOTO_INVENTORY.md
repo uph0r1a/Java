@@ -13,7 +13,7 @@ What the program can say about the files, and the owner cannot be asked to check
   watermark: `nuoc-ep-cam.jfif`, `nuoc-ep-tao.jfif`, `tra-dao.jfif`. All three also name "Picasa" as the last program that saved them. So
   those three were made or changed with an AI image tool, and the terms of that tool apply to them.
 - The other 30 carry no author, camera, licence or source (their metadata was stripped, or never there). That proves nothing either way.
-- The logo and the login background (`images/LunaveraLogo.png`, `images/LoginBackground.png`) are plain PNG files with no metadata chunk at all.
+- The logo and the login background (`images/LunaveraLogo.png`, `images/LoginBackground.jpg`) are bare image files with no metadata at all (the background was a PNG of 1.56 MB until the debloat of 28 Nov 2026; it is now a JPEG of about 120 KB with the metadata stripped).
 
 `java tools/PhotoInventory.java` prints this table again from the files. `PhotoInventoryTest` fails when this table no longer matches the
 files (a photo added, removed or replaced), and checks that the README and this page say the same about the three AI photos.

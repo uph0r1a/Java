@@ -59,6 +59,12 @@ final class SqlDumpReader {
     private static final Pattern UNLOCK = Pattern.compile("(?is)^UNLOCK\\s+TABLES\\s*$");
     /** {@code mariadb-dump} 11 and later wraps the rows in a transaction; the reader runs only the tables and rows, so these are skipped like {@code SET}. */
     private static final Pattern TRANSACTION = Pattern.compile("(?is)^(?:START\\s+TRANSACTION|COMMIT)\\s*$");
+    /**
+     * {@code mariadb-dump} 13.1 writes {@code ALTER TABLE `t` DISABLE KEYS;} and {@code ENABLE KEYS;} as plain statements; older versions
+     * hid them in a {@code /*!40000 ... *}{@code /} comment. They only speed up the loading of a MyISAM table and do nothing for InnoDB, so they are
+     * skipped like {@code SET}. Exactly these two forms: any other {@code ALTER TABLE} is still refused.
+     */
+    private static final Pattern KEYS = Pattern.compile("(?is)^ALTER\\s+TABLE\\s+" + IDENT.pattern() + "\\s+(?:DISABLE|ENABLE)\\s+KEYS\\s*$");
     private static final Pattern PLAIN_SET = Pattern.compile("(?is)^SET\\s+[@A-Za-z_].*");
 
     private SqlDumpReader() {
@@ -136,7 +142,7 @@ final class SqlDumpReader {
             return new Statement(Kind.INSERT, m.group(1), sql);
         }
         if (LOCK.matcher(sql).matches() || UNLOCK.matcher(sql).matches() || PLAIN_SET.matcher(sql).matches()
-                || TRANSACTION.matcher(sql).matches()) {
+                || TRANSACTION.matcher(sql).matches() || KEYS.matcher(sql).matches()) {
             return new Statement(Kind.SESSION, "", sql);
         }
         throw new UnsupportedDumpException(I18n.t("backup.restore.sql.unsupported", firstWords(sql)));

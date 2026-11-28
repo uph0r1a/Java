@@ -84,6 +84,6 @@ public class ScreenTourTest {
         String tour = tour();
         assertTrue(tour.contains("in Vietnamese, then switch the language"));
         long rows = tour.lines().filter(l -> l.startsWith("| [ ] |")).count();
-        assertEquals("ten screens and forty-five windows", 55, rows);
+        assertEquals("ten screens and forty-six windows", 56, rows);
     }
 }

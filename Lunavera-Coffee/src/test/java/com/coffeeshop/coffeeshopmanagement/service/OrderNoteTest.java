@@ -27,14 +27,6 @@ public class OrderNoteTest {
     public void aLongNoteIsCutAndTrimmed() {
         String note = OrderNote.clean("x".repeat(OrderNote.MAX_LENGTH + 40));
         assertEquals(OrderNote.MAX_LENGTH, note.length());
-        assertTrue(OrderNote.tooLong("x".repeat(OrderNote.MAX_LENGTH + 1)));
-        assertFalse(OrderNote.tooLong("x".repeat(OrderNote.MAX_LENGTH)));
-    }
-
-    @Test
-    public void withNoteShowsItInBrackets() {
-        assertEquals("Latte (less sugar)", OrderNote.withNote("Latte", " less sugar "));
-        assertEquals("Latte", OrderNote.withNote("Latte", "  "));
     }
 
     @Test

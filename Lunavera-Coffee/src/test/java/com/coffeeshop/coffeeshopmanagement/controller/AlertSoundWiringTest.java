@@ -49,21 +49,20 @@ public class AlertSoundWiringTest {
     }
 
     @Test
-    public void theMediaModuleIsRequiredAndTheDependencyIsPinnedWithTheOthers() throws IOException {
-        assertTrue(read("src/main/java/module-info.java").contains("requires javafx.media;"));
-        String pom = read("pom.xml");
-        assertTrue(pom.contains("<artifactId>javafx-media</artifactId>"));
-        int at = pom.indexOf("<artifactId>javafx-media</artifactId>");
-        assertEquals("same version as javafx-controls", "21.0.6", pom.substring(pom.indexOf("<version>", at) + 9, pom.indexOf("</version>", at)));
-        assertTrue("the packaging note says the image now needs it", read("docs/PACKAGING.md").contains("javafx.media"));
+    public void theProgramNeedsNoJavaFxMediaModule() throws IOException {
+        assertFalse("the sounds come from the JDK, not from javafx.media", read("src/main/java/module-info.java").contains("javafx.media"));
+        assertFalse(read("pom.xml").contains("<artifactId>javafx-media</artifactId>"));
+        String player = read(MAIN + "util/AlertPlayer.java");
+        assertFalse(player.contains("javafx."));
+        assertTrue("plays through javax.sound.sampled", player.contains("javax.sound.sampled.Clip") && player.contains("AudioSystem.getClip()"));
     }
 
     @Test
     public void thePlayerNeverBlocksTheScreenAndNeverRaisesAnError() throws IOException {
         String player = read(MAIN + "util/AlertPlayer.java");
         assertTrue("loads and plays off the screen's thread", player.contains("new Thread(") && player.contains("setDaemon(true)"));
-        assertTrue("catches everything, also a missing javafx.media at run time", player.contains("catch (Throwable"));
-        assertTrue("plays a copied file: JavaFX media cannot open a jrt: address", player.contains("createTempFile") && player.contains("toUri()"));
+        assertTrue("catches everything, also no audio device at run time", player.contains("catch (Throwable"));
+        assertTrue("reads the sound straight from the resource stream (works inside a jlink image)", player.contains("getResourceAsStream"));
         assertFalse("the screen's thread is never asked to wait", player.contains("Platform.runLater") || player.contains(".join()") || player.contains("Thread.sleep"));
     }
 }

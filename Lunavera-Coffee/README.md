@@ -113,7 +113,7 @@ licence (`fonts/OFL.txt`).
 
   If the answer to the last row is "no", the pictures cannot go into a shared copy as they are: `MenuSeedData` names every file, so
   leaving them out needs a code change and a test run, not just deleting the folder.
-- **Logo and login background** (`src/main/resources/images/LunaveraLogo.png`, `LoginBackground.png`): their origin is not recorded either (the files carry no metadata that names one);
+- **Logo and login background** (`src/main/resources/images/LunaveraLogo.png`, `LoginBackground.jpg`): their origin is not recorded either (the files carry no metadata that names one);
   answer the same three questions for them.
 - **Pictures added later** by the shop through the product dialog are copied into `data/images/` (never into git) under a unique name.
 

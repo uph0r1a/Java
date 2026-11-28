@@ -93,3 +93,89 @@
 .reveal-eye:hover .password-eye-icon {
     -fx-stroke: #435443;
 }
+
+/*
+ * The first-run page (FirstRunDialog): the owner makes the first account. Same sage greens and cream as the login screen
+ * (dangnhap.css). It lives in this sheet because the dialog is made in code, not in an FXML file, and every sheet but this one has
+ * to be loaded by a screen. No font size is set on purpose: that would need a generated copy for the large text (TODO 5.44).
+ */
+.firstrun-pane {
+    -fx-background-color: #FAF8F0;
+}
+
+.firstrun-pane .content {
+    -fx-background-color: #FAF8F0;
+}
+
+.firstrun-title {
+    -fx-text-fill: #435443;
+    -fx-font-weight: bold;
+}
+
+.firstrun-lead {
+    -fx-text-fill: #566554;
+}
+
+.firstrun-label {
+    -fx-text-fill: #435443;
+    -fx-font-weight: bold;
+}
+
+.firstrun-field,
+.firstrun-pane .reveal-box {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10px;
+    -fx-border-color: #B8C2AE;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 6px 10px;
+}
+
+.firstrun-pane .reveal-box {
+    -fx-padding: 0 0 0 4px;
+}
+
+.firstrun-field:focused,
+.firstrun-pane .reveal-box:focused-within {
+    -fx-border-color: #62765F;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10px;
+}
+
+.firstrun-note {
+    -fx-text-fill: #566554;
+    -fx-background-color: #F7F4E9;
+    -fx-background-radius: 10px;
+    -fx-padding: 12px 14px;
+}
+
+.firstrun-pane .button-bar {
+    -fx-background-color: #F7F4E9;
+    -fx-padding: 14px 28px;
+}
+
+.firstrun-pane .button-bar .button {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 20px;
+    -fx-border-color: #B8C2AE;
+    -fx-border-radius: 20px;
+    -fx-text-fill: #435443;
+    -fx-padding: 8px 22px;
+    -fx-cursor: hand;
+}
+
+.firstrun-pane .button-bar .button:hover {
+    -fx-background-color: #F0EDE0;
+}
+
+.firstrun-pane .button-bar .button:default {
+    -fx-background-color: #62765F;
+    -fx-border-color: #62765F;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.firstrun-pane .button-bar .button:default:hover {
+    -fx-background-color: #4F6350;
+}

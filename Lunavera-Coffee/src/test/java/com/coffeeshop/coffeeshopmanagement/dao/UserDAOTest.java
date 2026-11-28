@@ -51,13 +51,6 @@ public class UserDAOTest {
     }
 
     @Test
-    public void existsByUsernameIsTrueOnlyForARealUsername() {
-        User user = newUser(Role.EMPLOYEE, AccountStatus.ACTIVE);
-        assertTrue(userDAO.existsByUsername(user.getUsername()));
-        assertFalse(userDAO.existsByUsername("no-such-user-" + UUID.randomUUID()));
-    }
-
-    @Test
     public void updateStatusLocksAndUnlocksTheAccount() {
         User user = newUser(Role.EMPLOYEE, AccountStatus.ACTIVE);
         userDAO.updateStatus(user.getId(), AccountStatus.LOCKED);

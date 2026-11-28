@@ -28,7 +28,7 @@ public class CssRulesTest {
     private static final Path JAVA = MAIN.resolve("java");
 
     /** Style classes JavaFX itself puts on its controls: the sheets restyle them, no file of ours names them. */
-    private static final Set<String> JAVAFX_OWN = Set.of("axis", "axis-label", "button", "chart", "chart-horizontal-grid-lines",
+    private static final Set<String> JAVAFX_OWN = Set.of("axis", "axis-label", "button", "button-bar", "chart", "chart-horizontal-grid-lines",
             "chart-line-symbol", "chart-plot-background", "chart-series-line", "chart-vertical-grid-lines", "column-header",
             "column-header-background", "combo-box", "combo-box-popup", "decrement-button", "filler", "hyperlink", "increment-button",
             "label", "list-cell", "list-view", "password-field", "placeholder", "scroll-bar", "table-cell", "table-row-cell",

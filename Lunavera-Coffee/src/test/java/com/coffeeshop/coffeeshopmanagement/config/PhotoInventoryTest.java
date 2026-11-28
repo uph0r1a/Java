@@ -89,16 +89,27 @@ public class PhotoInventoryTest {
 
     @Test
     public void theLogoAndTheLoginBackgroundAreBareImagesWithNoMetadata() throws IOException {
-        for (String file : new String[]{"src/main/resources/images/LunaveraLogo.png", "src/main/resources/images/LoginBackground.png"}) {
-            byte[] b = Files.readAllBytes(Paths.get(file));
-            int i = 8;
-            TreeSet<String> kinds = new TreeSet<>();
-            while (i + 8 <= b.length) {
-                long length = ((b[i] & 0xFFL) << 24) | ((b[i + 1] & 0xFFL) << 16) | ((b[i + 2] & 0xFFL) << 8) | (b[i + 3] & 0xFFL);
-                kinds.add(new String(b, i + 4, 4, StandardCharsets.ISO_8859_1));
-                i += (int) (12 + length);
-            }
-            for (String metadata : new String[]{"tEXt", "zTXt", "iTXt", "eXIf"}) assertFalse(file + " has a " + metadata + " chunk", kinds.contains(metadata));
+        byte[] b = Files.readAllBytes(Paths.get("src/main/resources/images/LunaveraLogo.png"));
+        int i = 8;
+        TreeSet<String> kinds = new TreeSet<>();
+        while (i + 8 <= b.length) {
+            long length = ((b[i] & 0xFFL) << 24) | ((b[i + 1] & 0xFFL) << 16) | ((b[i + 2] & 0xFFL) << 8) | (b[i + 3] & 0xFFL);
+            kinds.add(new String(b, i + 4, 4, StandardCharsets.ISO_8859_1));
+            i += (int) (12 + length);
+        }
+        for (String metadata : new String[]{"tEXt", "zTXt", "iTXt", "eXIf"}) assertFalse("the logo has a " + metadata + " chunk", kinds.contains(metadata));
+
+        // The background is a JPEG: walk its segments up to the picture data; only the JFIF header (APP0) may come before it.
+        byte[] j = Files.readAllBytes(Paths.get("src/main/resources/images/LoginBackground.jpg"));
+        assertTrue("LoginBackground.jpg is not a JPEG", (j[0] & 0xFF) == 0xFF && (j[1] & 0xFF) == 0xD8);
+        int k = 2;
+        while (k + 4 <= j.length) {
+            assertEquals("broken segment marker at " + k, 0xFF, j[k] & 0xFF);
+            int marker = j[k + 1] & 0xFF;
+            if (marker == 0xDA) break; // start of the picture data
+            assertFalse("LoginBackground.jpg has a metadata segment (marker 0x" + Integer.toHexString(marker) + ")",
+                    marker == 0xE1 || marker == 0xED || marker == 0xFE || (marker >= 0xE2 && marker <= 0xEF));
+            k += 2 + (((j[k + 2] & 0xFF) << 8) | (j[k + 3] & 0xFF));
         }
     }
 

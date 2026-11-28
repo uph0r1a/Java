@@ -70,19 +70,6 @@ public Optional<User> findById(int id) {
         return Optional.empty();
     }
 
-    public boolean existsByUsername(String username) {
-        String sql = "SELECT 1 FROM users WHERE lower(username) = lower(?)";
-        try (Connection connection = DatabaseConfig.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, username);
-            try (ResultSet rs = statement.executeQuery()) {
-                return rs.next();
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException("Failed to check username uniqueness", e);
-        }
-    }
-
     public User insert(User user) {
         String sql = "INSERT INTO users (username, password_hash, role, status, employee_id, customer_id, created_at, must_change_password) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";

@@ -32,12 +32,10 @@ memory and the profile has never run. See "If the check lists an automatic modul
   "Before the first build: check the modules" below. (The `javafx-maven-plugin` 0.0.8 settings in the pom were compared with the plugin's
   parameter names: `mainClass`, `launcher`, `jlinkZipName`, `jlinkImageName`, `noManPages`, `stripDebug`, `noHeaderFiles` are all real
   ones. They sit in the `default-cli` execution, which is the one `./mvnw javafx:jlink` typed on the command line uses.)
-- **`javafx.media` (TODO 5.47).** The optional alert sounds use `javafx.scene.media.AudioClip`, so `module-info.java` has `requires javafx.media;`
-  and the pom has the `javafx-media` dependency (same version as the other JavaFX jars). jlink takes the module from the `requires` line, so
-  the image grows by the media module and its native libraries (on Windows a few MB; check `target/lunavera.zip`). The sounds are two
-  files in `src/main/resources/sounds/`; the player copies one to a temporary file before playing it, because JavaFX media cannot open the
-  `jrt:` address a resource has inside a jlink image. **Not tried:** a real `javafx:jlink` build with the module, and a sound played from an
-  image or on Windows. If the module cannot be had on a machine, the program still starts and stays silent (the player catches the error).
+- **Alert sounds (TODO 5.47).** They are played with `javax.sound.sampled` from `java.desktop` (the two files in `src/main/resources/sounds/`
+  are plain 16-bit PCM WAV), so the program needs no `javafx.media` module and the jlink image carries no media libraries (on Windows that
+  saves a few MB; this replaced `javafx.scene.media.AudioClip` on 28 Nov 2026). **Not tried:** a sound played from a jlink image or on
+  Windows. If a computer has no audio device, the program still starts and stays silent (the player catches the error).
 
 ## Where the data goes once packaged
 

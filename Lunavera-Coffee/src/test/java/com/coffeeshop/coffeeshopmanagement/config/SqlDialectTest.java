@@ -31,12 +31,6 @@ public class SqlDialectTest {
     }
 
     @Test
-    public void caseInsensitiveOrderingIsSpelledPerDatabase() {
-        assertEquals("e.full_name COLLATE NOCASE", SqlDialect.SQLITE.caseInsensitive("e.full_name"));
-        assertEquals("e.full_name COLLATE utf8mb4_unicode_ci", SqlDialect.MARIADB.caseInsensitive("e.full_name"));
-    }
-
-    @Test
     public void theFlagsTableCanBeCreatedInBothDatabases() {
         String sqlite = SqlDialect.SQLITE.createFlagsTable();
         String maria = SqlDialect.MARIADB.createFlagsTable();

@@ -2,7 +2,6 @@ package com.coffeeshop.coffeeshopmanagement.util;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 /**
  * The shop's day (TODO 4.50). A cafe that stays open until 1 a.m. wants the evening's sales on ONE day, so the owner can say at what
@@ -30,11 +29,6 @@ public final class BusinessDay {
     /** Minutes after midnight at which the shop's day starts: 0 means the calendar day. */
     public static int startMinutes() {
         return startMinutes;
-    }
-
-    /** The time of day at which the shop's day starts. */
-    public static LocalTime startTime() {
-        return LocalTime.ofSecondOfDay(startMinutes * 60L);
     }
 
     /** True when the shop's day is the calendar day (no start set). */

@@ -9,7 +9,6 @@ import com.coffeeshop.coffeeshopmanagement.dao.TestDatabaseSupport;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 import static org.junit.Assert.*;
 
@@ -65,7 +64,6 @@ public class BusinessDayTest {
         BusinessDay.setStartMinutes(4 * 60 + 30);
         assertEquals(D.atTime(4, 30), BusinessDay.startOf(D));
         assertEquals(D.plusDays(1).atTime(4, 30), BusinessDay.startOf(D.plusDays(1)));
-        assertEquals(LocalTime.of(4, 30), BusinessDay.startTime());
         assertFalse(BusinessDay.isCalendarDay());
     }
 

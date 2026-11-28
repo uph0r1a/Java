@@ -52,6 +52,18 @@ public final class LocalFileChoice {
         }
     }
 
+    /**
+     * Is this data folder new: no local data file in it (and, by {@link #applies()}, no settings file and nobody named a database)?
+     * Then nobody has anything to lose here, so the program goes straight to the local file and the page where the owner makes the
+     * first account, instead of an error box with a button. A shop that this computer used from another folder does NOT bring the
+     * error box back: {@code LunaveraApplication} asks the calm question "Another shop already exists on this computer ... Create a new,
+     * empty shop here?" before it makes the new shop, and that question names the old folder. Anything else (a local data file already
+     * in the folder) keeps the box, because that file may be a shop whose settings file went missing.
+     */
+    public static boolean freshStart(boolean localFileExists) {
+        return !localFileExists;
+    }
+
     /** True when the local data file of this computer (the SQLite file in the data folder) is already there, with its data. */
     public static boolean localFileExists() {
         try {

@@ -22,11 +22,6 @@ public final class StockRules {
         return value.getAsLong() >= 1 && value.getAsLong() <= Limits.MAX_STOCK ? (int) value.getAsLong() : -1;
     }
 
-    /** True when adding {@code quantity} to {@code currentStock} would pass {@link Limits#MAX_STOCK}. */
-    public static boolean passesCeiling(int currentStock, int quantity) {
-        return (long) currentStock + quantity > Limits.MAX_STOCK;
-    }
-
     /** Free text kept as one short line: line breaks and runs of spaces become one space, cut at {@link #TEXT_MAX}; null for nothing. */
     public static String cleanText(String typed) {
         if (typed == null) return null;

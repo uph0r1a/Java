@@ -37,11 +37,6 @@ public enum SqlDialect {
         return this == SQLITE ? "INSERT OR IGNORE INTO " + table : "INSERT IGNORE INTO " + table;
     }
 
-    /** A text column in an ORDER BY compared without regard to capitalisation. */
-    public String caseInsensitive(String column) {
-        return this == SQLITE ? column + " COLLATE NOCASE" : column + " COLLATE utf8mb4_unicode_ci";
-    }
-
     /**
      * A name column in an ORDER BY in Vietnamese order (TODO 3.84): {@code Ă Â Đ Ê Ô Ơ Ư} next to their base letters, capitals and
      * small letters alike. On SQLite the column is compared with the {@code VN_ORDER} collation that {@code DatabaseConfig} registers on

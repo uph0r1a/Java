@@ -30,7 +30,7 @@
               pickOnBounds="true"
               preserveRatio="false">
       <image>
-         <Image url="@../images/LoginBackground.png"/>
+         <Image url="@../images/LoginBackground.jpg"/>
       </image>
    </ImageView>
 

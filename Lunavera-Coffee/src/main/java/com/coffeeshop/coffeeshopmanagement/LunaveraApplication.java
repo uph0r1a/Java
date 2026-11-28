@@ -91,11 +91,23 @@ public class LunaveraApplication extends Application {
      * was resolved from the old settings and opens the database again: {@code startupError} is then null, or the new error when
      * that failed too (the ordinary start-up box shows it).
      */
+    private boolean chooseLocalFile() {
+        // A shop elsewhere on this computer does not make this an error: start() asks "Create a new, empty shop here?" before it makes one.
+        boolean fresh = com.coffeeshop.coffeeshopmanagement.config.LocalFileChoice.freshStart(
+                com.coffeeshop.coffeeshopmanagement.config.LocalFileChoice.localFileExists());
+        return fresh ? useLocalFile() : offerLocalFile();
+    }
+
     private boolean offerLocalFile() {
         String text = StartupProblem.describe(startupError) + "\n\n" + StartupProblem.localFileOffer();
         if (!AlertUtil.errorWithChoice(StartupProblem.title(), text, I18n.t("startup.local.button"))) {
             return false;
         }
+        return useLocalFile();
+    }
+
+    /** Writes the settings for the local file, forgets what the missing server left behind and opens the database again. */
+    private boolean useLocalFile() {
         try {
             java.nio.file.Path written = com.coffeeshop.coffeeshopmanagement.config.LocalFileChoice.write();
             LOGGER.info("No database server was found; the local file was chosen and " + written + " written");
@@ -149,8 +161,10 @@ public class LunaveraApplication extends Application {
             Platform.exit();
             return;
         }
-        // No settings file and no server: the box also offers the local file instead of only an error (TODO 5.40).
-        if (startupError != null && com.coffeeshop.coffeeshopmanagement.config.LocalFileChoice.applies() && !offerLocalFile()) {
+        // No settings file and no server: a new data folder goes straight to the local file and the first-run page (after the question
+        // about another shop on this computer, if there is one); a folder with a local file already in it gets a box that offers the
+        // local file instead of only an error (TODO 5.40).
+        if (startupError != null && com.coffeeshop.coffeeshopmanagement.config.LocalFileChoice.applies() && !chooseLocalFile()) {
             Platform.exit();
             return;
         }
@@ -169,8 +183,8 @@ public class LunaveraApplication extends Application {
         }
         // The program was pointed at an empty folder while a shop exists elsewhere on this computer: ask before a second shop is made.
         if (shopElsewhere != null && com.coffeeshop.coffeeshopmanagement.config.DatabaseConfig.needsFirstRunSetup()) {
-            if (!AlertUtil.confirm(I18n.t("app.othershop.title"), I18n.t("app.othershop.message", shopElsewhere,
-                    com.coffeeshop.coffeeshopmanagement.util.DataPaths.dataDir()))) {
+            if (!com.coffeeshop.coffeeshopmanagement.controller.OtherShopDialog.ask(shopElsewhere,
+                    com.coffeeshop.coffeeshopmanagement.util.DataPaths.dataDir())) {
                 Platform.exit();
                 return;
             }

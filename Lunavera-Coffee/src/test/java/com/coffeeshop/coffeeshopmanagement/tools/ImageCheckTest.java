@@ -24,7 +24,7 @@ import static org.junit.Assert.*;
 public class ImageCheckTest {
 
     private static final String MODULES = String.join("\n", "java.base@21", "java.desktop@21", "java.sql@21", "javafx.base@21.0.6", "javafx.controls@21.0.6",
-            "javafx.fxml@21.0.6", "javafx.graphics@21.0.6", "javafx.media@21.0.6", "org.mariadb.jdbc@3.4.1", "org.slf4j@2.0.16",
+            "javafx.fxml@21.0.6", "javafx.graphics@21.0.6", "org.mariadb.jdbc@3.4.1", "org.slf4j@2.0.16",
             "org.xerial.sqlitejdbc@3.46.1.3", "com.coffeeshop.coffeeshopmanagement", "");
     private static final String MARIA = "org.mariadb.jdbc@3.4.1\nexports org.mariadb.jdbc\nuses org.mariadb.jdbc.plugin.Codec\nprovides java.sql.Driver with org.mariadb.jdbc.Driver\n";
     private static final String SQLITE = "org.xerial.sqlitejdbc@3.46.1.3\nexports org.sqlite\nprovides java.sql.Driver with org.sqlite.JDBC\n";
@@ -73,11 +73,11 @@ public class ImageCheckTest {
 
     @Test
     public void aMissingModuleIsNamed() throws Exception {
-        Files.writeString(image.resolve("bin/modules.txt"), MODULES.replace("org.mariadb.jdbc@3.4.1\n", "").replace("javafx.media@21.0.6\n", ""));
+        Files.writeString(image.resolve("bin/modules.txt"), MODULES.replace("org.mariadb.jdbc@3.4.1\n", "").replace("javafx.fxml@21.0.6\n", ""));
         Run run = run(image.toString());
         assertEquals(run.output(), 1, run.exit());
         assertTrue(run.output(), run.output().contains("MISSING  org.mariadb.jdbc"));
-        assertTrue(run.output(), run.output().contains("MISSING  javafx.media"));
+        assertTrue(run.output(), run.output().contains("MISSING  javafx.fxml"));
         assertFalse("a module that is there is not reported", run.output().contains("MISSING  org.slf4j"));
     }
 

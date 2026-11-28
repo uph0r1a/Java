@@ -92,13 +92,6 @@ public class ComplimentaryRulesTest {
     }
 
     @Test
-    public void cupsLeftNeverGoesBelowZero() {
-        assertEquals(2, ComplimentaryRules.cupsLeft(0, 2));
-        assertEquals(0, ComplimentaryRules.cupsLeft(5, 2));
-        assertEquals(2, ComplimentaryRules.cupsLeft(-3, 2));
-    }
-
-    @Test
     public void theNoteIsCleanedAndCut() {
         assertNull(ComplimentaryRules.noteToStore(null));
         assertNull(ComplimentaryRules.noteToStore("  \t\n "));

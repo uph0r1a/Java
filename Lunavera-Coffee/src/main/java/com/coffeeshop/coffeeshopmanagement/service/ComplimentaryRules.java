@@ -167,11 +167,6 @@ public final class ComplimentaryRules {
         return Problem.OK;
     }
 
-    /** How many more cups a cashier may still give to a person today (never negative). An administrator has no limit: see {@link #unlimited}. */
-    public static int cupsLeft(int cupsGivenToday, int cashierCupsPerDay) {
-        return Math.max(0, cashierCupsPerDay - Math.max(0, cupsGivenToday));
-    }
-
     /** True when this role has no daily limit. */
     public static boolean unlimited(Role role) {
         return role == Role.ADMIN;

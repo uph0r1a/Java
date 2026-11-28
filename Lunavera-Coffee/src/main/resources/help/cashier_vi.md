@@ -54,7 +54,7 @@ Một trang, đủ để làm việc ở quầy. Tên nút viết bằng chữ �
 ## 9. Khóa máy, mã PIN
 
 - Rời quầy một chút: bấm **Khóa**. Giỏ hàng được giữ. Chọn tên, nhập mã PIN rồi **Mở khóa**. Quên PIN hoặc nhập sai nhiều lần thì đăng xuất và đăng nhập bằng mật khẩu. Nhập sai 5 lần cho một tên thì mã PIN đó bị tắt và chủ mã sẽ được báo ở lần đăng nhập sau; nhập sai 10 lần liên tiếp trên một máy thì ô PIN đóng trong 15 phút và máy mở bằng mật khẩu của người đã khóa.
-- Đặt hoặc đổi mã PIN: nút **Mã PIN** ở thanh bên. Máy cũng tự khóa khi lâu không thao tác.
+- Đặt hoặc đổi mã PIN: nút **Mã PIN** trong **Thêm công cụ** ở thanh bên. Máy cũng tự khóa khi lâu không thao tác.
 
 ## 10. Chốt ca
 

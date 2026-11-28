@@ -24,7 +24,7 @@ public final class ImageCheck {
 
     /** What the image must hold for the program to start and to open either database. */
     static final List<String> REQUIRED_MODULES = List.of("com.coffeeshop.coffeeshopmanagement", "org.mariadb.jdbc", "org.xerial.sqlitejdbc",
-            "org.slf4j", "javafx.base", "javafx.graphics", "javafx.controls", "javafx.fxml", "javafx.media", "java.sql", "java.desktop");
+            "org.slf4j", "javafx.base", "javafx.graphics", "javafx.controls", "javafx.fxml", "java.sql", "java.desktop");
     /** The modules that must say they provide a JDBC driver. */
     static final List<String> DRIVER_MODULES = List.of("org.mariadb.jdbc", "org.xerial.sqlitejdbc");
 

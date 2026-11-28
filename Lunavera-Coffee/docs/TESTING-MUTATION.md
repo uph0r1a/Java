@@ -166,90 +166,29 @@ Third round (2026-11-17, the larger classes of the second run):
   `./mvnw -B clean -Ppit-db test-compile org.pitest:pitest-maven:mutationCoverage`, report in `target/pit-reports-db/`. Run it, read
   `mutations.csv`, and write a test only for what still survives.
 
-What the 16 November run (profile `pit`, no `dao` tests) showed for these classes, as the number to compare the `pit-db` run with:
+## The `pit-db` profile: six runs on 2026-11-21 and where the sweep ended (sessions 274 to 281)
 
-| Class | Killed | Survived | No test reaches it |
-|---|---|---|---|
-| `AccountService` | 103 | 49 | 16 |
-| `BackupService` | 215 | 46 | 20 |
-| `CheckoutService` | 61 | 12 | 44 |
-| `ProductService` | 7 | 4 | 27 |
-| `OrderService` | 26 | 1 | 2 |
-| `RefundService` | 0 | 0 | 4 |
+The profile `pit-db` covers `AccountService`, `BackupService`, `CheckoutService`, `ProductService`, `OrderService` and `RefundService` with the `dao` tests included, in 637 changes. It was run six times on the owner's machine (PIT 1.17.4, about 18 minutes each) while tests were added between the runs:
 
-`tools/pit-survivors.py` lists what is left of a `mutations.csv` (`python3 tools/pit-survivors.py target/pit-reports-db/mutations.csv`,
-or with class names after the path): per class the counts, then every survivor and every unreached change with its line, method and
-kind of change, to be read next to the source. Where a survivor is a database statement, look first in `src/test/java/.../dao/` for the
-test that should see it before writing a new one.
-
-The `pit-db` run (2026-11-21, the owner's machine, PIT 1.17.4, `BUILD SUCCESS`, 17 min 52 s, 850 tests examined, 7,846 test runs):
-
-| Classes | Mutations | Killed | No test reaches it | Survived (by subtraction) | Test strength |
-|---|---|---|---|---|---|
-| the six of `pit-db` | 635 | 502 (79%) | 56 | 77 | 87% |
-
-Against the `pit` run of 16 November (637 changes in the same six classes) that is 412 killed, 86 unreached and 112 survived before: the `dao` tests
-kill 90 more and reach 30 more. The weakest kinds are boundary changes (12 of 22 killed), true returns (13 of 24), empty-object returns (19 of 33) and
-null returns (30 of 47); negated conditions are at 91%. **Only the totals are known:** `target/pit-reports-db/` was deleted by the
-`./mvnw -B clean test` that the owner ran fifteen minutes later (`clean` empties `target/`), so no `mutations.csv` exists and the 77 survivors and
-56 unreached changes cannot be named yet. Copy `target/pit-reports-db/` somewhere else before any `clean`.
-
-**The report of the second `pit-db` run** (`mutations.csv`, 637 changes): killed 505 (79%), survived 76, no test reaches 56.
-
-| Class | Killed | Survived | No test reaches it |
-|---|---|---|---|
-| `AccountService` | 147 | 5 | 16 |
-| `BackupService` | 216 | 45 | 20 |
-| `CheckoutService` | 96 | 15 | 6 |
-| `ProductService` | 19 | 11 | 8 |
-| `OrderService` | 27 | 0 | 2 |
-| `RefundService` | 0 | 0 | 4 |
-
-What was done with them (session 276; the tests were written without a compiler and have not been run, see the owner's status document):
-
-- **Equivalent, no test:** `ProductService.save`/`delete`/`deactivate` calls of `Permissions.requireAdmin` do the same as the check in `ProductDAO`, so removing the call changes nothing a caller sees *except* the order of the answers: for `save` and `delete` that order is now tested (a non-administrator is told "no permission", not "name taken" or "false"); for `deactivate` the answer is identical, so nothing is tested. `CheckoutService.pay` line 265 (`setSubtotal`): `OrderDAO.insert` works out the subtotal itself (line 204). Lines 245, 247 and 248 (the once-per-customer voucher check before the payment): the payment checks again, so only the moment of the refusal differs.
-- **New tests, written, not run:** `ProductServiceFieldsTest` (every field of a new and of an existing product; the title of "name taken" and of "code taken"; permission before duplicate; the picture file goes with the last product that uses it and not before; `findAll`, `findById`, `existsByNameInCategory`, `countUsingImage`, `insertAll`, `move`), `AccountServiceFieldsTest` (full name, position, address and salary written by `update`; a phone another employee has; the four lookups; the last-administrator message), `CheckoutServicePaidFieldsTest` (cash handed over, time of payment and the freed table of a bill made at the till; an order object without a saved id is paid as a new order).
-- **Still open (not read yet):** the 45 survivors and 20 unreached changes of `BackupService` (most in `applyPendingRestore`, `createEncryptedBackup`, `stampIsAfter`, `isDue`, `sizeOf`, `pendingIsOlderThan`); `CheckoutService.payComplimentary` (the open-order path, the table, the `Give` checks) and `paySplit` line 168; `AccountService` `createFirstAdmin`, `phoneTaken` on create, `insertUser`, `translate`; the four `RefundService` methods and `OrderService.lastOrderOf`/`autosave`.
-
-Next: run the three new test classes, then `pit-db` again and compare with the table above.
-
-**The third `pit-db` run** (2026-11-21, with the new test classes; `mutations_1.csv`, 637 changes): killed 531 (83%), survived 62, no test reaches 44.
-
-| Class | Killed | Survived | No test reaches it | Second run (killed / survived / unreached) |
+| Run | Killed | Survived | No test reaches it | Note |
 |---|---|---|---|---|
-| `AccountService` | 154 | 2 | 12 | 147 / 5 / 16 |
-| `BackupService` | 214 | 47 | 20 | 216 / 45 / 20 |
-| `CheckoutService` | 99 | 12 | 6 | 96 / 15 / 6 |
-| `ProductService` | 37 | 1 | 0 | 19 / 11 / 8 |
-| `OrderService` | 27 | 0 | 2 | 27 / 0 / 2 |
-| `RefundService` | 0 | 0 | 4 | 0 / 0 / 4 |
+| 1 | 502 of 635 (79%) | 77 | 56 | only the log survived: a later `clean test` deleted `target/pit-reports-db/` |
+| 2 | 505 (79%) | 76 | 56 | the first `mutations.csv` |
+| 3 | 531 (83%) | 62 | 44 | after tests for `ProductService`, `AccountService`, `CheckoutService` |
+| 4 | 539 (85%) | 54 | 44 | `AccountService` has no survivor |
+| 5 | 604 (95%) | 1 | 29 | after 31 `BackupService` tests; 3 timed out |
+| 6 | 564 (89%) | 50 | 18 | after the last 11 tests; 5 timed out |
 
-- `ProductService`: the one survivor (line 95, `requireAdmin` in `deactivate`) is the equivalent one described above.
-- `AccountService.update`: the two survivors were `setPhone` and `setHireDate` (line numbers of the first list were read one line off): the test changed neither. It now does (session 278, not run yet).
-- `CheckoutService.pay` line 288 (`tableDAO.setEmpty` after `orderDAO.insert`): equivalent, `OrderDAO.insert` frees the table itself (line 336). Line 277 (`setPaymentLines`): open. `paySplit` line 168 (an order with id 0): a test was added (session 278, not run yet).
-- `BackupService` changed by a few changes between two runs of the same code (`copyCapped`, `createBackup` line 145, `sizeOf`): a change that is killed in one run and survives in the next is a timing effect of the test run, not a gap; it is not worth a test.
-- Open: `BackupService` (the main part), `payComplimentary`, `RefundService` (4), `OrderService` (2), `AccountService` `createFirstAdmin`/`insertUser`/`translate`/`phoneTaken` on create.
+**Read the result as 89% to 95% killed, depending on the run.** Runs 5 and 6 ran the same code and the same tests and differ by 40 kills, all in database-backed paths of `BackupService` and `CheckoutService`: in run 6 PIT chose fewer of the database-backed tests for those changes. The cause is not known from the two reports; a busy machine (two PIT threads, an 8-second limit per test) is the most likely one. Because of this, an earlier remark that some survivors were "equivalent" (`ProductService.deactivate` line 95, several lines of `CheckoutService.pay`) was withdrawn: they are killed in run 5 by tests that already existed, so they were survivors of the runs that did not choose those tests, not proven equivalent changes.
 
-**The fourth `pit-db` run** (2026-11-21, after the widened tests; `mutations_6727af.csv`, 637 changes): killed 539 (85%), survived 54, no test reaches 44. The three new classes pass (19 tests, `BUILD SUCCESS`).
+**Tests added for the sweep (61, all passing, on SQLite and on MariaDB where they are not skipped):** `ProductServiceFieldsTest` (12), `AccountServiceFieldsTest` (4), `CheckoutServicePaidFieldsTest` (3), `CheckoutComplimentaryEdgesTest` (5), `OrderServiceEdgesTest` (3), `RefundServiceTest` (3), `BackupDueAndPruneEdgesTest` (9, no database), `BackupServiceRestoreEdgesTest` (15) and `BackupServiceApplyRestoreEdgesTest` (7). The last two `BackupService` classes skip themselves on MariaDB.
 
-| Class | Killed | Survived | No test reaches it | Third run (killed / survived / unreached) |
-|---|---|---|---|---|
-| `AccountService` | 156 | 0 | 12 | 154 / 2 / 12 |
-| `BackupService` | 219 | 42 | 20 | 214 / 47 / 20 |
-| `CheckoutService` | 100 | 11 | 6 | 99 / 12 / 6 |
-| `ProductService` | 37 | 1 | 0 | unchanged |
-| `OrderService` | 27 | 0 | 2 | unchanged |
-| `RefundService` | 0 | 0 | 4 | unchanged |
+**Left on purpose, and why:**
+- **Free-space checks** (`BackupService.createBackup` lines 130 and 131, `createEncryptedBackup` line 221, `sizeOf` line 268): a test would need a nearly full disk.
+- **`verifyOrDelete` (line 145) and the read-back of a locked backup (line 234):** they act only when a just-written zip is damaged, which the program's own code never produces.
+- **No visible difference:** `writeZip` line 314 (`closeEntry`: `putNextEntry` closes the previous entry itself), `zipsWithPrefix` line 469 and `accountsBroughtBack` line 975 (they return an empty list where it is already empty), `copyCapped` and `copyCappedToNowhere` (a read never returns 0 for a non-empty buffer), the thread flags (`setDaemon`, the interrupt flag, lines 359, 370 and 375).
+- **Too large or too broken to reach:** `extractImages` lines 1023 and 1024 (the cap on all pictures is 2 GiB), `foldLeftoverLogInto` line 929 (the log copy fails), `applyPendingRestore` line 807 (MariaDB), `cancelPendingRestore` line 755 (the delete fails).
+- **`AccountService` (12 unreached):** `createFirstAdmin` (needs a database with no account, which the shared test database never is), the null-employee branch of `insertUser`, the blank-phone branch of `phoneTaken`, `translate` (a database failure that the earlier checks make almost impossible).
+- **`CheckoutService.subtotalOf` line 348** (called with no lines): cannot be reached from outside.
 
-- `AccountService`: nothing survives. The 12 unreached are: `createFirstAdmin` (needs a database with no account at all, which the shared test database never is), the null-employee branch of `insertUser`, the blank-phone branch of `phoneTaken`, and `translate` (the message for a database failure that the earlier checks make almost impossible); left on purpose.
-- `CheckoutService`: the `paySplit` boundary is killed. Left: the three equivalent ones (245, 247, 248), 265 and 288 (equivalent), 277 (`setPaymentLines`), and `payComplimentary`.
-
-**`BackupService`, session 280 (tests written without a compiler, not run yet).** Three new classes, 31 tests: `BackupDueAndPruneEdgesTest` (9, no database: exactly one interval old is due, the newest of several copies decides, the picture rule does not depend on the order the folder lists files, names too short or unreadable as a time, the lock on a backup), `BackupServiceRestoreEdgesTest` (15: the text `describe()` gives, the parked restore seen, aged and cancelled, a locked backup looked at and scheduled, an employee refused before a locked backup is opened, the safety copies made and tidied, the automatic backup started on its own thread and the one awaited on leaving, the transfer QR, the failed-restore tidying) and `BackupServiceApplyRestoreEdgesTest` (7: an earlier broken restore's leftovers swept, a file that is no database refused, the old pictures put back when the restore fails after the swap, the exact answer text, the tidying of `restore-failed-*` after a success and after a failure).
-
-Left on purpose, and why:
-- **Free-space checks** (`createBackup` lines 130 and 131, `createEncryptedBackup` line 221, `sizeOf` line 268): a test would need a nearly full disk.
-- **`verifyOrDelete` (line 145) and the read-back of a locked backup (line 234):** they only act when a just-written zip is damaged, which the program's own code never produces; a test would have to damage the disk.
-- **`writeZip` line 314** (`closeEntry`): `putNextEntry` closes the previous entry itself; equivalent. **`zipsWithPrefix` line 469** and **`accountsBroughtBack` line 975** return an empty list where it is already empty; equivalent. **`copyCapped` and `copyCappedToNowhere`** (`read > 0` or `>= 0`): a read never returns 0 for a non-empty buffer; equivalent.
-- **`extractImages` lines 1023 and 1024:** the cap on all pictures together is 2 GiB.
-- **`foldLeftoverLogInto` line 929** (the copy of the log fails) and **`applyPendingRestore` line 807** (MariaDB): need a failing disk or another database.
-- **Thread plumbing** (`setDaemon`, restoring the interrupt flag, lines 359, 370 and 375): no behaviour a test can see.
+**How to read a result:** `python3 tools/pit-survivors.py <mutations.csv> [ClassName ...]` lists, per class, the counts and then every survivor and every unreached change with line, method and kind of change. **Copy `target/pit-reports-db/` somewhere else right after the run**: any `./mvnw clean` deletes it.
